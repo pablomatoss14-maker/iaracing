@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.iaracing.jogo",
+        "sha256_cert_fingerprints": ["6A:42:5E:E2:D1:A6:51:88:CF:28:41:E1:84:42:9D:FF:FA:99:2F:02:D4:72:AF:3A:AC:12:F2:D0:17:F8:E9:AC"]
+      }
+    }]
