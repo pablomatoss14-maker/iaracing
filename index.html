@@ -1330,7 +1330,7 @@ const PIT={SIDE:-1,IN:-640,RAMP:110,LIM0:-200,LIM1:85,OUT:270,LANE:14.4,BOXOFF:3
 if(IA_CIRCUIT==='monza')PIT.IN=-560;
 if(MC)Object.assign(PIT,{IN:-292,RAMP:70,LIM0:-190,LIM1:85,MRG:85,OUT:236,BOX0:-105,GAP:13});
 if(IA_CIRCUIT==='interlagos')Object.assign(PIT,{SIDE:1,IN:-330,MRG:530,OUT:650});
-let TA=false;const TAK=MC?'iaTA_monaco_g2':IA_CIRCUIT==='monza'?'iaTA_monza_g12':'iaTA_interlagos_g11';
+let TA=false;const TAK=MC?'iaTA_monaco_g3':IA_CIRCUIT==='monza'?'iaTA_monza_g13':'iaTA_interlagos_g12';
 const taLoad=()=>{try{return JSON.parse(localStorage.getItem(TAK))||{best:0,hist:[]}}catch(e){return{best:0,hist:[]}}};
 const taSave=d=>{try{localStorage.setItem(TAK,JSON.stringify(d))}catch(e){}};
 function startTA(){champ=null;LAPS=QUICK_LAPS;TA=true;startQuali()}
@@ -1428,7 +1428,7 @@ const kS=ang.map((a,i)=>da(a,ang[(i+1)%N])/DS);
 const kk=kS.map((_,i)=>{let s=0;for(let j=-3;j<=3;j++)s+=kS[(i+j+N)%N];return s/7});
 /* GRIP: aderência geral dos pneus, igual para você e para os bots (1 = como era até a v146). Aumente para grudar mais.
    COLA: quão depressa o carro segue a direção das rodas (1 = como era; maior = desliza menos) */
-const GRIP=1.12,COLA=1.62;
+const GRIP=1.0625,COLA=1.62;   // v207: era 1,12 (10% menos força lateral, curva 5% mais lenta)
 /* ADERÊNCIA QUE DEPENDE DA VELOCIDADE (v195): em curva lenta só existe o pneu; a pressão do ar chega com o quadrado da velocidade e devolve o resto. Igual para você e para os bots.
    PNEU = parte da aderência que existe parado (era 1 em qualquer velocidade) · CHEIA = velocidade (m/s) em que a pressão do ar está completa */
 const ADV={PNEU:.64,CHEIA:75},adv=v=>ADV.PNEU+(1-ADV.PNEU)*Math.min(1,v*v/(ADV.CHEIA*ADV.CHEIA)),advLim=(A,q)=>{const d=q-A*(1-ADV.PNEU)/(ADV.CHEIA*ADV.CHEIA);return d>1e-6?Math.sqrt(A*ADV.PNEU/d):1e3};
@@ -2615,7 +2615,7 @@ function table(head,rows){return'<table><tr>'+head.map(h=>'<th>'+h+'</th>').join
 const standings=()=>champ.d.map((d,id)=>({id,...d})).sort((a,b)=>{if(b.pts!==a.pts)return b.pts-a.pts;for(let i=0;i<20;i++)if(b.pos[i]!==a.pos[i])return b.pos[i]-a.pos[i];return a.id-b.id});
 function fin(){if(st==='done')return;st='done';finishUI();msgT=0;$('msg').style.opacity=0;
   const res=classify(),meI=res.findIndex(r=>r.c===me),dq=!!me.dq,win=meI===0&&!dq;
-  const on_=!!(rivals[0]&&rivals[0].net);if(on_)NET.fim(res);const key=(on_?'ilBestN':champ?'ilBestC':'ilBestQ')+LAPS+(MC?'C2':IA_CIRCUIT==='monza'?'M9':'R8');let best=0;try{best=+localStorage.getItem(key)||0}catch(e){}
+  const on_=!!(rivals[0]&&rivals[0].net);if(on_)NET.fim(res);const key=(on_?'ilBestN':champ?'ilBestC':'ilBestQ')+LAPS+(MC?'C3':IA_CIRCUIT==='monza'?'M10':'R9');let best=0;try{best=+localStorage.getItem(key)||0}catch(e){}
   let nb='';const tt=res[meI].time;if(win&&tt&&(!best||tt<best)){best=tt;nb=' · Novo recorde!';try{localStorage.setItem(key,tt)}catch(e){}}
   const ant=champ&&champ.race?standings().map(d=>d.id):null;
   if(champ){res.forEach((r,i)=>{const d=champ.d[r.c.id];if(!r.dq){d.pts+=PTS[i]||0;d.pos[i]++}});champ.race++;if(champ.career){(champ.hist=champ.hist||[]).push(dq?(me.aban?-1:0):meI+1);careerSave()}}
@@ -5393,7 +5393,7 @@ R.dataset.t=T;
    Para ligar o ranking online: cole aqui o endereço do projeto e a chave PÚBLICA (anon / publishable). Nunca cole a chave secreta (service_role).
    Vazio = o jogo funciona igual, só com o fantasma do seu melhor tempo neste aparelho. */
 const RANK_CFG={url:'https://iqpxifdyfxfzhudokfle.supabase.co',chave:'sb_publishable_8qt2vzQmz7LV_Lorzr1SDw_b-8LX5p9'};
-const RK=(()=>{const VER='f195',HZ=10,GK='iaGh_'+VER+'_'+IA_CIRCUIT,QK='iaRkFila',PK='iaPiloto',MK='iaGhModo';
+const RK=(()=>{const VER='f207',HZ=10,GK='iaGh_'+VER+'_'+IA_CIRCUIT,QK='iaRkFila',PK='iaPiloto',MK='iaGhModo';
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const on=()=>!!(RANK_CFG.url&&RANK_CFG.chave),fm=t=>Math.floor(t/60)+':'+(t%60<10?'0':'')+(t%60).toFixed(3),h_=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* piloto: a chave é secreta e fica só no aparelho; o servidor guarda apenas o hash dela */
@@ -5495,7 +5495,7 @@ return{VER,refreshDia,get dOn(){return dOn()},get cd(){return cd()},get lider(){
    Se quem criou a sala sair no meio da corrida, os outros continuam entre si por esse canal.
    Cada celular manda a posição do próprio carro e o próprio tempo de chegada. O relógio é o de quem criou a sala. */
 var NET=(()=>{
-const PV='n8',MAXJ=4,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],TURN=[];   // TURN: servidor intermediário opcional
+const PV='n9',MAXJ=4,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],TURN=[];   // TURN: servidor intermediário opcional
 const on_=()=>!!(RANK_CFG.url&&RANK_CFG.chave),now=()=>performance.now()/1000,h_=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ok_=n=>/^[\p{L}\p{N} ._-]{3,16}$/u.test(n);
 const rpc=async(f,b)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const h={'Content-Type':'application/json',apikey:RANK_CFG.chave};if(RANK_CFG.chave.startsWith('eyJ'))h.Authorization='Bearer '+RANK_CFG.chave;const r=await fetch(RANK_CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:h,body:JSON.stringify(b),signal:c.signal}),j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign(new Error((j&&j.message)||'HTTP '+r.status),{st:r.status});return j}finally{clearTimeout(t)}};
 let nome='';try{nome=localStorage.getItem('iaNet')||RK.pil.nome||localStorage.getItem('iaName')||''}catch(e){}if(!ok_(nome))nome='';
@@ -5814,7 +5814,7 @@ return(T,n)=>{const K=T.id+'|'+T.pri+'|'+T.sec+'|'+T.acc+'|'+n,g=MALHA(0,true),M
 /* ===== MENUS v148: início, seleção de carros, carreira, grid e resultados nos três temas, com o carro em 3D.
    As telas antigas continuam existindo escondidas (#ov) e guardam a lógica; aqui só se desenha por cima e se aciona os botões delas. ===== */
 (()=>{
-window.IA_VERSAO='v206';const ov=$('ov'),M=document.createElement('div');M.id='mx';document.body.appendChild(M);
+window.IA_VERSAO='v207';const ov=$('ov'),M=document.createElement('div');M.id='mx';document.body.appendChild(M);
 const th=()=>document.getElementById('nx').dataset.t,I={flag:'<path d="M5 21V4h13l-3 4.500 3 4.500H5"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.500 2h5"/>',car:'<path d="M3 15l2-1 2-4h6l4 4 4 1v2H3z"/><circle cx="7.500" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',net:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',gear:'<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/>',cup:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8.500 20h7"/>',up:'<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',play:'<path d="M8 5l11 7-11 7z"/>',thm:'<path d="M3 9c3-4 6-4 9 0s6 4 9 0M3 15c3-4 6-4 9 0s6 4 9 0"/>',gfx:'<path d="M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z"/>',cam:'<path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.600"/>',pad:'<path d="M9 11V5.500a1.500 1.500 0 013 0V11l5 1.200c1.300.4 2 1.400 1.800 2.800L18 21h-7l-4.500-6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>',moon:'<path d="M19.500 14.500A8 8 0 019.500 4.500a8 8 0 1010 10z"/>',bk:'<path d="M15 5l-7 7 7 7"/>',snd:'<path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 010 7"/>'},
 svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(I[k]||'')+'</svg>',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const low=s=>{s=String(s||'').replace(/[‹›⏭⏩🏁☁]/gu,'').replace(/\s+/g,' ').trim();return s&&s===s.toUpperCase()?s.charAt(0)+s.slice(1).toLowerCase().replace(/\bgp\b/g,'GP'):s};
